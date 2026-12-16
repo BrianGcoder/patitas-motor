@@ -1,4 +1,4 @@
-const Nodo = require("../src/nodo");
+const Nodo = require("../src/Nodo");
 
 const atencion1 = {
     fecha: "02/02",
@@ -8,8 +8,37 @@ const atencion1 = {
 };
     const nodo1= new Nodo(atencion1);
 
-    console.log(nodo1)
-console.log(nodo1.dato);
-console.log(nodo1.dato.motivo);
-console.log(nodo1.dato.costo);
-console.log(nodo1.siguiente); 
+const atencion2 = {
+    fecha: "15/03",
+    motivo: "Control de peso",
+    veterinario: "Dr. Gómez",
+    costo: 40000
+};
+    const nodo2= new Nodo(atencion2);
+
+const atencion3 = {
+    fecha: "20/05",
+    motivo: "Limpieza dental",
+    veterinario: "Dra. rios",
+    costo: 150000
+};
+    const nodo3= new Nodo(atencion3);
+
+nodo1.siguiente = null;
+nodo2.siguiente = nodo3;
+
+const cabeza = nodo1;
+let actual = cabeza;
+while (actual !== null) {
+    console.log(actual.dato);
+    actual = actual.siguiente;
+};
+
+let total = 0;
+actual = cabeza;
+while (actual !== null) {
+    total = total + actual.dato.costo;
+    actual = actual.siguiente;
+
+};
+console.log(`Costo total: $${total.toLocaleString("es-CO")}`);
