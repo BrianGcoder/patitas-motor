@@ -27,6 +27,7 @@ cabeza
   |
   v
 [nodo1: vacunación] -> [nodo2: control de peso] -> [nodo3: limpieza dental] -> null
+Al ejecutarlo me muestra todos los nodos uno tras el otro ademas de sumar el total de las atenciones;
 
 Después de perder el enlace: 
 
@@ -35,8 +36,63 @@ cabeza
   v
 [nodo1: vacunación] -> null
 
-//*.. Cada nodo contiene una atención y una referencia al nodo siguiente. Para recorrer el historial, comienzo en cabeza y sigo esas referencias hasta llegar a null. Al cambiar el siguiente del primer nodo a null, el recorrido ya no puede llegar a las otras atenciones. Los nodos siguen existiendo, pero quedaron fuera de la cadena accesible desde cabeza
+si reasignamos el valor de null en la conexion de nodos en la primera linea se podra comprobar que el programa solo arroja hasta el nodo1 mostrando sus datos pero sin poder avanzar al siguiente nodo aunque sigan existiendo. si reestableces los valores podras notar que la cadena sde vuelve a recuperar 
 
-Los nodos 2 y 3 todavía existen, pero ya no se pueden alcanzar
-recorriendo desde cabeza porque nodo1.siguiente ahora es null.
+Dibuja antes de Programar
 
+|Operación	            |   Lista antes	            |                Lista después       |
+|Agregar al final, vacía| cabeza: null, cola: null	| cabeza → [A] → null, cola → [A]    |
+|Agregar al final,un nodo| 	[A] → null	            |  [A] → [B] → null                  |
+|Agregar al final, varios|	[A] → [B] → [C] → null  |	[A] → [B] → [C] → [D] → null     |
+|Agregar al inicio, vacía|	cabeza: null, cola: null|	cabeza → [A] → null, cola → [A]  |
+|Agregar al inicio,un nodo|	[A] → null              |[B] → [A] → null                    |
+|Agregar al inicio, varios|	[A] → [B] → [C] → null	| [D] → [A] → [B] → [C] → null       |
+Qué requisito atiende: hacer los diagramas antes de programar y razonar cómo cambian las referencias en listas vacías, de un nodo y de varios nodos
+
+Reto 2: Lista enlazada con cabeza y cola
+
+Antes de programar dibujé cómo cambian las referencias al agregar nodos.
+
+Agregar al final, lista vacía:
+cabeza y cola: null
+Después: cabeza -> [A] -> null
+        cola ------^
+
+Agregar al final, un nodo:
+Antes: cabeza -> [A] <- cola
+Después: cabeza -> [A] -> [B] -> null
+                      cola -> [B]
+
+Agregar al final, varios nodos:
+Antes: cabeza -> [A] -> [B] -> [C] -> null
+                              cola -> [C]
+Después: cabeza -> [A] -> [B] -> [C] -> [D] -> null
+                                      cola -> [D]
+
+Agregar al inicio, lista vacía:
+cabeza y cola: null
+Después: cabeza -> [A] -> null
+        cola ------^
+
+Agregar al inicio, un nodo:
+Antes: cabeza y cola -> [A] -> null
+Después: cabeza -> [B] -> [A] -> null
+                    cola ------^
+
+Agregar al inicio, varios nodos:
+Antes: cabeza -> [A] -> [B] -> [C] -> null
+                              cola -> [C]
+Después: cabeza -> [D] -> [A] -> [B] -> [C] -> null
+                                            cola -> [C]
+
+La clase guarda cabeza, cola y tamanio. Al insertar en una lista vacía, cabeza y cola apuntan al mismo nodo. Al insertar al final, conecto el nodo anterior con el nuevo y actualizo cola. Al insertar al inicio, el nodo nuevo apunta a la cabeza anterior y luego actualizo cabeza.
+
+Complejidad de los métodos:
+- agregarAlFinal: O(1), porque uso la referencia cola y no recorro los nodos.
+- agregarAlInicio: O(1), porque solo cambio unas referencias.
+- recorrer: O(n), porque visita cada nodo.
+- aArreglo: O(n), porque recorre la lista para copiar los datos.
+- estaVacia: O(1), porque consulta el tamaño.
+- obtenerTamanio: O(1), porque devuelve el tamaño guardado.
+
+Probé insertar al inicio y al final en una lista vacía, con un nodo y con varios nodos. Las pruebas verifican el orden, cabeza, cola y tamanio.

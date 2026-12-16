@@ -19,12 +19,12 @@ const atencion2 = {
 const atencion3 = {
     fecha: "20/05",
     motivo: "Limpieza dental",
-    veterinario: "Dra. rios",
+    veterinario: "Dra. Rios",
     costo: 150000
 };
     const nodo3= new Nodo(atencion3);
 
-nodo1.siguiente = null;
+nodo1.siguiente = nodo2;
 nodo2.siguiente = nodo3;
 
 const cabeza = nodo1;
