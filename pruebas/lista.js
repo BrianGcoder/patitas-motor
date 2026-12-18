@@ -1,5 +1,5 @@
 const assert = require("node:assert/strict");
-const ListaEnlazada = require("../src/ListaEnlazada");
+const ListaEnlazada = require("../src/estructuras/ListaEnlazada");
 //* assert es un modulo para verificar y hacer comparaciones y segun el parametro tu elijes que tipo de funciones va tener 
 function verificar(lista, esperados, caso) {
     assert.deepStrictEqual(

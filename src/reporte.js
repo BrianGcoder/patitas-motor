@@ -1,5 +1,5 @@
-const RegistroClinico = require("./RegistroClinico");
-const atenciones = require("./datosClinicos");
+const RegistroClinico = require("./dominio/RegistroClinico");
+const atenciones = require("./dominio/datosClinicos");
 
 const registro = new RegistroClinico();
 for (const { mascota, atencion } of atenciones) {

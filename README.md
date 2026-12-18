@@ -1,34 +1,55 @@
-# Patitas Motor
+# Motor Patitas v1.0
 
-Motor sencillo para registrar y consultar historiales clínicos de mascotas. Usa nodos enlazados dentro de una lista con referencias a cabeza y cola, y un `Map` para asociar cada mascota con su historial.
+Motor de demostración para gestionar historiales clínicos de mascotas, turnos prioritarios, correcciones con deshacer/rehacer y un catálogo jerárquico de servicios. Está construido con Node.js y módulos CommonJS; no requiere paquetes externos.
 
 ## Ejecutar
 
-Desde la carpeta del proyecto:
+Desde la raíz del proyecto:
 
 ```bash
-node pruebas/nodos.js
-node pruebas/lista.js
-node pruebas/registro.js
-node pruebas/cola.js
-node pruebas/recepcion.js
-node pruebas/editor.js
-node pruebas/simulacion.js
-node src/reporte.js
-node src/simulacion.js
+node demo.js
+node pruebas/todo.js
 ```
 
-## Qué contiene
+Pruebas detalladas de recursión y medición:
 
-- `src/Nodo.js`: nodo con el dato de una atención y el enlace siguiente.
-- `src/ListaEnlazada.js`: inserción, recorrido, búsqueda, inserción después de un nodo y eliminación.
-- `src/RegistroClinico.js`: historial enlazado por mascota.
-- `src/datosClinicos.js`: atenciones de Lola, Toby y Mía.
-- `src/reporte.js`: historiales, cantidad de atenciones, costo total y última vacunación registrada.
-- `src/Cola.js`: cola FIFO enlazada para turnos.
-- `src/Recepcion.js`: prioridad de urgencias sobre consultas generales.
-- `src/Pila.js` y `src/Editor.js`: pila de acciones y deshacer/rehacer.
-- `src/simulacion.js`: simulación de llegadas, atención, esperas, registro clínico y corrección de un error.
+```bash
+node pruebas/catalogo.js
+node pruebas/lista-recursiva.js
+node pruebas/cola.js
+```
 
-El reporte responde cuántas atenciones tiene cada mascota, cuánto suman sus costos y cuándo fue su vacunación registrada más reciente.
-La simulación muestra el orden de atención, las horas de inicio y fin, las esperas, sus promedios y los historiales resultantes. Los datos no proporcionados para tutor, veterinario o costo aparecen como no informados.
+`pruebas/cola.js` compara el tiempo de `Cola` con `Array.push()` y `Array.shift()` para 100.000 elementos. El tiempo de `shift()` puede variar bastante según el equipo y la ejecución.
+
+## Organización
+
+- `src/estructuras/`: `Nodo`, `ListaEnlazada`, `Cola` y `Pila`.
+- `src/dominio/`: `RegistroClinico`, `Recepcion`, `Editor`, datos clínicos y catálogo.
+- `src/simulacion.js`: eventos de llegada/fin de consulta, tiempos de espera y registro de atenciones.
+- `src/reporte.js`: reporte de los historiales clínicos de Lola, Toby y Mía.
+- `demo.js`: demostración integrada del catálogo, recepción, corrección, historiales y paquete.
+- `pruebas/`: pruebas individuales y suite final `todo.js`.
+- `bitacora.md`: diagramas, trazas, predicciones, mediciones y decisiones de diseño.
+
+La demostración calcula esperas con la política de urgencias primero, registra una corrección con el editor y muestra rutas y precios del catálogo. Tutor, veterinario y costo aparecen como “No informado” cuando el conjunto de turnos no incluye esos datos.
+
+## Complejidades
+
+| Estructura/operación | Tiempo | Memoria auxiliar | Uso |
+|---|---:|---:|---|
+| Nodo: leer o cambiar `siguiente` | O(1) | O(1) | Enlaza elementos. |
+| Lista: agregar al inicio/final | O(1) | O(1) | Historiales por mascota. |
+| Lista: buscar/eliminar por condición | O(n) | O(1) iterativa | Localiza una atención. |
+| Lista: tamaño/costo/búsqueda recursivos | O(n) | O(n) | Demuestra recursión; puede agotar la pila. |
+| Lista: imprimir al revés recursivamente | O(n) | O(n) | Usa la pila de llamadas para invertir el orden. |
+| Cola: encolar/desencolar/ver frente | O(1) | O(1) | Turnos FIFO. |
+| Pila: apilar/desapilar/ver tope/vaciar | O(1) | O(1) | Acciones LIFO de edición. |
+| Registro: buscar historial en `Map` | O(1) promedio | O(1) | Indexa por mascota. |
+| Recepción: registrar/llamar | O(1) | O(1) | Selecciona la siguiente cola prioritaria. |
+| Editor: agregar | O(1) | O(1) por acción | Guarda acciones reversibles. |
+| Editor: eliminar/deshacer/rehacer | O(n) peor caso | O(1) por acción | Actualiza una lista enlazada. |
+| Catálogo: contar/listar/profundidad | O(n) | O(h) pila recursiva | Recorre categorías y servicios. |
+| Catálogo: búsqueda/ruta/rango/paquete | O(n) | O(h) pila recursiva | Consulta el árbol del catálogo. |
+| Simulación de n turnos ordenados | O(n) | O(n) resultados/colas | Procesa eventos de llegada y fin. |
+
+En la tabla, `n` es la cantidad de elementos recorridos y `h` la profundidad máxima del catálogo o lista recursiva.

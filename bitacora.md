@@ -231,3 +231,72 @@ Los datos del ejercicio no indican tutor, veterinario ni costo. Los guardo como 
 | Recepcion | Prioridad entre colas FIFO | Elige urgencias antes que generales | Registrar llegada y llamar al siguiente O(1) |
 | Editor | Dos pilas de acciones | Revierte y reaplica cambios del historial | Agregar O(1); eliminar, deshacer o rehacer O(n) en el peor caso por la lista |
 | Simulación | Eventos en orden temporal | Recorre llegadas y fines de consulta | O(n) eventos para n turnos con las colas enlazadas |
+
+Reto 9: catálogo recursivo
+
+Antes de programar definí para cada función un caso base, una reducción y una combinación:
+
+| Función | Caso base | Reducción | Combinación |
+|---|---|---|---|
+| `contarServicios` | La categoría no tiene subcategorías; devuelve su cantidad local. | Llama a la misma función para cada subcategoría. | Suma los servicios locales y los resultados de las hijas. |
+| `listarCatalogo` | No hay más categorías hijas que recorrer. | Imprime una categoría y llama a cada hija con `nivel + 1`. | La salida de las llamadas forma el árbol jerárquico; la sangría usa `"  ".repeat(nivel)`. |
+| `profundidad` | Una categoría sin subcategorías tiene profundidad 1. | Calcula la profundidad de cada hija. | Devuelve 1 más la profundidad mayor. |
+
+La prueba primero confirma el catálogo original: 9 servicios y profundidad 3. Luego agrega “Oftalmología” dentro de “Especializada”, con “Examen ocular”, y las mismas funciones dan 10 servicios y profundidad 4. No fue necesario cambiar el código recursivo.
+
+Traza de llamadas de `contarServicios` sobre “Cirugías”:
+
+```text
+contarServicios(Cirugías): servicios locales = 0
+  contarServicios(Esterilización): Gata + Perra = 2
+  contarServicios(Limpieza dental): Con anestesia = 1
+Combinar: 0 + 2 + 1 = 3 servicios
+```
+
+Reto 10: búsquedas, rutas y paquetes
+
+`buscarServicio` revisa primero los servicios de la categoría actual. Si encuentra el nombre, lo devuelve inmediatamente; si no, busca recursivamente en las subcategorías y propaga el primer resultado distinto de `null`. `rutaDeServicio` usa una ruta acumulada que agrega el nombre de cada categoría al descender y el servicio al encontrarlo.
+
+`precioPaquete` separa la suma recursiva de precios del descuento. Para “Cirugías”, Esterilización suma `280.000 + 350.000 = 630.000`, y Limpieza dental suma `150.000`. El total antes del descuento es `780.000`; aplicar 10 % una vez da `780.000 * 0,9 = 702.000`.
+
+El error de aplicar el descuento en cada nivel daría `630.000 * 0,9 = 567.000` para Esterilización y `150.000 * 0,9 = 135.000` para Limpieza dental. Al sumar `702.000` y volver a descontar la categoría, el resultado incorrecto sería `702.000 * 0,9 = 631.800`. Por eso la auxiliar suma precios sin descuentos y la función principal descuenta una sola vez.
+
+`serviciosEnRango` incluye ambos límites (`precio >= min && precio <= max`) y revisa todas las categorías. En el catálogo original, el rango de `80.000` a `150.000` devuelve cinco servicios. Después de añadir el examen ocular de `100.000`, devuelve seis.
+
+Reto 11: operaciones recursivas sobre la lista
+
+Las auxiliares recursivas reciben un nodo. Si es `null`, tamaño y costo devuelven 0, y búsqueda devuelve `null`. De lo contrario procesan el dato actual y continúan con `nodo.siguiente`. `imprimirAlReves` primero llama al siguiente nodo y luego imprime el actual; la pila de llamadas conserva el orden pendiente y lo invierte al regresar.
+
+En los historiales de Lola, Toby y Mía los resultados recursivos coinciden con los iterativos. Con 100.000 nodos, `tamanioRecursivo()` produce `RangeError: Maximum call stack size exceeded` en Node.js; la prueba captura el error para que no detenga las demás validaciones.
+
+| Operación | Iterativa: tiempo | Iterativa: memoria | Recursiva: tiempo | Recursiva: memoria |
+|---|---:|---:|---:|---:|
+| Tamaño | O(n) | O(1) | O(n) | O(n) |
+| Costo total | O(n) | O(1) | O(n) | O(n) |
+| Buscar | O(n) peor caso | O(1) | O(n) peor caso | O(n) |
+| Imprimir al revés | No implementada sin auxiliar | — | O(n) | O(n) |
+
+Dejo como oficiales las versiones iterativas de tamaño, costo y búsqueda: dan el mismo resultado sin consumir O(n) de pila y sin riesgo de desbordamiento en historiales largos. La impresión recursiva inversa se conserva como demostración de la pila de llamadas solicitada.
+
+Reto 12: Patitas v1.0
+
+La demostración `demo.js` presenta cinco secciones: catálogo, recepción, deshacer/rehacer, historiales finales y consulta de servicio/ruta/paquete. `pruebas/todo.js` agrupa casos normales y de borde; cada grupo informa `OK` o `FALLA` y el proceso devuelve código distinto de cero si alguna prueba falla.
+
+Resumen de los doce MiniRetos:
+
+| MiniReto | Construcción | Elección de estructura y motivo |
+|---:|---|---|
+| 1 | Nodo y recorrido manual | Nodo: cada atención mantiene una referencia al siguiente dato. |
+| 2 | Lista con cabeza y cola | Lista enlazada: insertar al inicio y final en O(1). |
+| 3 | Búsqueda, inserción y eliminación | Lista enlazada: modifica enlaces sin desplazar otros datos. |
+| 4 | Registro clínico y reporte | Map de listas: encuentra el historial por nombre y conserva el orden. |
+| 5 | Sala de espera FIFO | Cola enlazada: encolar y desencolar en O(1). |
+| 6 | Urgencias prioritarias | Dos colas FIFO: prioridad por tipo y orden de llegada dentro de cada tipo. |
+| 7 | Deshacer y rehacer | Dos pilas LIFO: revierte la última acción y permite reaplicarla. |
+| 8 | Recepción integrada | Composición de colas, editor e historiales para simular una mañana. |
+| 9 | Catálogo jerárquico | Recursión sobre categorías de profundidad variable. |
+| 10 | Rutas y paquetes | Recursión con retorno temprano y acumulación de resultados. |
+| 11 | Lista recursiva | Comparación de tiempo y memoria con las operaciones iterativas. |
+| 12 | Demostración v1.0 | Integra estructuras, dominio, catálogo, pruebas y documentación. |
+
+Para verificar la entrega se ejecutan `node demo.js` y `node pruebas/todo.js`. Los cambios quedan listos localmente; el commit de lanzamiento y la verificación desde un clon limpio se deben completar después de publicar la versión.

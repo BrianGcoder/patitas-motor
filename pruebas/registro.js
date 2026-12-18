@@ -1,6 +1,6 @@
 const assert = require("node:assert/strict");
-const RegistroClinico = require("../src/RegistroClinico");
-const atenciones = require("../src/datosClinicos");
+const RegistroClinico = require("../src/dominio/RegistroClinico");
+const atenciones = require("../src/dominio/datosClinicos");
 
 const registro = new RegistroClinico();
 for (const { mascota, atencion } of atenciones) {

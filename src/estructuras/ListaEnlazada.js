@@ -1,4 +1,4 @@
-const Nodo = require("../src/Nodo");
+const Nodo = require("./Nodo");
 //* se inicia la clase que manejará o administrará los nodos
 class ListaEnlazada {
     constructor() {
@@ -90,6 +90,56 @@ eliminar(condicion) {
         actual = actual.siguiente;
     }
     return null;
+}
+costoTotal() {
+    let total = 0;
+    this.recorrer(dato => {
+        if (typeof dato.costo === "number") {
+            total += dato.costo;
+        }
+    });
+    return total;
+}
+tamanioRecursivo() {
+    function contar(nodo) {
+        if (nodo === null) {
+            return 0;
+        }
+        return 1 + contar(nodo.siguiente);
+    }
+    return contar(this.cabeza);
+}
+costoTotalRecursivo() {
+    function sumar(nodo) {
+        if (nodo === null) {
+            return 0;
+        }
+        const costo = typeof nodo.dato.costo === "number" ? nodo.dato.costo : 0;
+        return costo + sumar(nodo.siguiente);
+    }
+    return sumar(this.cabeza);
+}
+buscarRecursivo(condicion) {
+    function buscar(nodo) {
+        if (nodo === null) {
+            return null;
+        }
+        if (condicion(nodo.dato)) {
+            return nodo.dato;
+        }
+        return buscar(nodo.siguiente);
+    }
+    return buscar(this.cabeza);
+}
+imprimirAlReves() {
+    function imprimir(nodo) {
+        if (nodo === null) {
+            return;
+        }
+        imprimir(nodo.siguiente);
+        console.log(nodo.dato);
+    }
+    imprimir(this.cabeza);
 }
 estaVacia() {
     return this.tamanio === 0;
