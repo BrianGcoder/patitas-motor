@@ -96,3 +96,28 @@ Complejidad de los métodos:
 - obtenerTamanio: O(1), porque devuelve el tamaño guardado.
 
 Probé insertar al inicio y al final en una lista vacía, con un nodo y con varios nodos. Las pruebas verifican el orden, cabeza, cola y tamanio.
+
+Reto 3: búsqueda, inserción y eliminación
+
+Antes de programar, dibujé cómo se actualizan los enlaces al eliminar:
+
+Eliminar la cabeza:
+Antes: cabeza -> [A] -> [B] -> [C] -> null
+Después: cabeza ------> [B] -> [C] -> null
+
+Eliminar un nodo intermedio:
+Antes: cabeza -> [A] -> [B] -> [C] -> null
+Después: cabeza -> [A] ------> [C] -> null
+
+Eliminar la cola:
+Antes: cabeza -> [A] -> [B] -> [C] -> null, cola -> [C]
+Después: cabeza -> [A] -> [B] -> null, cola -> [B]
+
+`buscar(condicion)` recorre desde la cabeza y devuelve el primer dato que cumple la condición; si llega a `null`, devuelve `null`. `insertarDespuesDe(condicion, dato)` enlaza el nuevo nodo entre el encontrado y su siguiente; si el encontrado era la cola, actualiza la cola. Devuelve `true` si insertó y `false` si no encontró coincidencia. `eliminar(condicion)` mantiene `anterior` y `actual`: conecta el anterior con el siguiente, o mueve cabeza si elimina el primer nodo. Si elimina la cola, mueve cola al anterior. Devuelve el dato eliminado o `null` si no existe.
+
+Complejidad:
+- `buscar`: O(n), puede recorrer todos los nodos.
+- `insertarDespuesDe`: O(n) para localizar el nodo; el cambio de enlaces es O(1).
+- `eliminar`: O(n) para localizar el dato; el cambio de enlaces es O(1). Eliminar la cola de una lista simplemente enlazada requiere recorrerla para encontrar el nodo anterior, porque cada nodo solo apunta hacia adelante.
+
+Las pruebas cubren lista vacía, único nodo, cabeza, nodo intermedio, cola, dato inexistente e inserción después de la cola. Después de cada operación verifico el orden, cabeza, cola, `cola.siguiente`, tamaño y estado vacío.

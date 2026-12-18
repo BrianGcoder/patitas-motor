@@ -84,3 +84,58 @@ inicioVarios.agregarAlFinal("C");
 verificar(inicioVarios, ["A", "B", "C"], "preparación inicio: A, B, C");
 inicioVarios.agregarAlInicio("D");
 verificar(inicioVarios, ["D", "A", "B", "C"], "inicio en lista con varios nodos");
+
+function verificarEstado(lista, esperados, caso) {
+    assert.deepStrictEqual(lista.aArreglo(), esperados, `${caso}: datos incorrectos`);
+    assert.strictEqual(lista.tamanio, esperados.length, `${caso}: tamanio incorrecto`);
+    assert.strictEqual(lista.estaVacia(), esperados.length === 0, `${caso}: estado vacío incorrecto`);
+
+    if (esperados.length === 0) {
+        assert.strictEqual(lista.cabeza, null, `${caso}: cabeza debe ser null`);
+        assert.strictEqual(lista.cola, null, `${caso}: cola debe ser null`);
+    } else {
+        assert.strictEqual(lista.cabeza.dato, esperados[0], `${caso}: cabeza incorrecta`);
+        assert.strictEqual(lista.cola.dato, esperados[esperados.length - 1], `${caso}: cola incorrecta`);
+        assert.strictEqual(lista.cola.siguiente, null, `${caso}: cola debe terminar en null`);
+    }
+    console.log(`OK: ${caso}`);
+}
+
+const condicionValor = valor => dato => dato === valor;
+
+const eliminarVacia = new ListaEnlazada();
+assert.strictEqual(eliminarVacia.eliminar(condicionValor("A")), null);
+verificarEstado(eliminarVacia, [], "eliminar en lista vacía");
+
+const eliminarUnico = new ListaEnlazada();
+eliminarUnico.agregarAlFinal("A");
+assert.strictEqual(eliminarUnico.eliminar(condicionValor("A")), "A");
+verificarEstado(eliminarUnico, [], "eliminar único nodo");
+
+const eliminarCabeza = new ListaEnlazada();
+["A", "B", "C"].forEach(dato => eliminarCabeza.agregarAlFinal(dato));
+assert.strictEqual(eliminarCabeza.eliminar(condicionValor("A")), "A");
+verificarEstado(eliminarCabeza, ["B", "C"], "eliminar cabeza");
+
+const eliminarIntermedio = new ListaEnlazada();
+["A", "B", "C"].forEach(dato => eliminarIntermedio.agregarAlFinal(dato));
+assert.strictEqual(eliminarIntermedio.eliminar(condicionValor("B")), "B");
+verificarEstado(eliminarIntermedio, ["A", "C"], "eliminar nodo intermedio");
+
+const eliminarCola = new ListaEnlazada();
+["A", "B", "C"].forEach(dato => eliminarCola.agregarAlFinal(dato));
+assert.strictEqual(eliminarCola.eliminar(condicionValor("C")), "C");
+verificarEstado(eliminarCola, ["A", "B"], "eliminar cola");
+
+const sinCoincidencia = new ListaEnlazada();
+["A", "B"].forEach(dato => sinCoincidencia.agregarAlFinal(dato));
+assert.strictEqual(sinCoincidencia.buscar(condicionValor("X")), null);
+assert.strictEqual(sinCoincidencia.eliminar(condicionValor("X")), null);
+verificarEstado(sinCoincidencia, ["A", "B"], "buscar y eliminar dato inexistente");
+
+const insertarDespuesCola = new ListaEnlazada();
+["A", "B"].forEach(dato => insertarDespuesCola.agregarAlFinal(dato));
+assert.strictEqual(insertarDespuesCola.insertarDespuesDe(condicionValor("B"), "C"), true);
+verificarEstado(insertarDespuesCola, ["A", "B", "C"], "insertar después de cola");
+assert.strictEqual(insertarDespuesCola.insertarDespuesDe(condicionValor("X"), "D"), false);
+verificarEstado(insertarDespuesCola, ["A", "B", "C"], "insertar sin coincidencia");
