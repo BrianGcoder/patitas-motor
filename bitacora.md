@@ -145,3 +145,33 @@ Comparación de complejidad entre lista enlazada y arreglo:
 | Eliminar la primera | O(1) | O(n) | La lista mueve cabeza; el arreglo desplaza los elementos restantes. |
 
 La tabla considera que la lista conserva cabeza y cola, y que “eliminar la primera” significa quitar la atención en la cabeza o posición cero. Si se elimina por una condición, primero hay que buscarla, por lo que esa operación completa es O(n) en ambas estructuras.
+ Ejemplo de como encolar:
+
+frente                         final
+  |                              |
+  v                              v
+[Lola] -> [Toby] -> [Mía] -> null
+Despues de desencolar una vez:
+frente              final
+  |                   |
+  v                   v
+[Toby] -> [Mía] -> null
+
+Reto 5: Cola FIFO
+
+La cola atiende primero a quien llegó primero. Para comprobar la diferencia con un arreglo, medí el encolado y el desencolado de 100.000 elementos en ambas estructuras. En mi computador obtuve estos tiempos:
+
+| Implementación | Encolar 100.000 turnos | Desencolar 100.000 turnos |
+|---|---:|---:|
+| Cola enlazada | 7.959 ms | 2.256 ms |
+| Arreglo con `push` y `shift` | 7.65 ms | 14.635 s |
+
+Los tiempos de encolado fueron parecidos en esta ejecución. La diferencia se nota al desencolar: la cola enlazada tardó 2.256 ms, mientras que el arreglo tardó 14.635 segundos.
+
+Complejidad de las operaciones:
+- `encolar` en la cola enlazada: O(1), porque conecta el nuevo nodo usando la referencia `final`, sin recorrer la cola.
+- `desencolar` en la cola enlazada: O(1), porque mueve `frente` al siguiente nodo.
+- `push` en un arreglo: O(1) amortizado, porque agrega el elemento al final; ocasionalmente el arreglo puede necesitar ampliar su espacio.
+- `shift` en un arreglo: O(n), porque debe desplazar los elementos restantes para que el primero quede en la posición cero.
+
+Al desencolar repetidamente todos los elementos del arreglo, el trabajo total puede crecer como O(n²): cada `shift` mueve los elementos que siguen. La cola enlazada solo cambia referencias en cada operación, así que encolar y desencolar los 100.000 turnos juntos crece como O(n). Los tiempos pueden variar según el computador y la ejecución; estos son los resultados que obtuve en esta prueba.
