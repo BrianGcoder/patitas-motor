@@ -42,7 +42,10 @@ class Cola {
     }
 
     estaVacia() {
-        return this.frente === null;
+        if (this.frente === null){
+            return true;
+        }
+        return false;
     }
 
     tamanio() {

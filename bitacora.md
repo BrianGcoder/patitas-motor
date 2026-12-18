@@ -175,3 +175,59 @@ Complejidad de las operaciones:
 - `shift` en un arreglo: O(n), porque debe desplazar los elementos restantes para que el primero quede en la posición cero.
 
 Al desencolar repetidamente todos los elementos del arreglo, el trabajo total puede crecer como O(n²): cada `shift` mueve los elementos que siguen. La cola enlazada solo cambia referencias en cada operación, así que encolar y desencolar los 100.000 turnos juntos crece como O(n). Los tiempos pueden variar según el computador y la ejecución; estos son los resultados que obtuve en esta prueba.
+
+Reto 6: recepción con prioridad
+
+La recepción mantiene una cola para urgencias y otra para consultas generales. Cuando el consultorio queda libre, primero revisa la cola de urgencias; si está vacía, llama a la siguiente consulta general. Las dos colas conservan el orden FIFO de su tipo.
+
+Para simular el tiempo convertí cada hora a minutos con la fórmula `hora * 60 + minuto`. Por ejemplo, 8:10 equivale a `8 * 60 + 10 = 490` minutos. La espera es `hora de inicio - hora de llegada`, y el fin de cada consulta es `hora de inicio + 20` minutos. Si una llegada coincide con el fin de una consulta, la registro antes de elegir al siguiente paciente.
+
+Traza manual:
+
+| Orden | Mascota | Tipo | Llegada | Inicio | Fin | Espera |
+|---:|---|---|---|---|---|---:|
+| 1 | Toby | General | 8:00 | 8:00 | 8:20 | 0 min |
+| 2 | Luna | Urgencia | 8:10 | 8:20 | 8:40 | 10 min |
+| 3 | Kira | Urgencia | 8:25 | 8:40 | 9:00 | 15 min |
+| 4 | Rocky | Urgencia | 9:00 | 9:00 | 9:20 | 0 min |
+| 5 | Max | General | 8:05 | 9:20 | 9:40 | 75 min |
+| 6 | Simón | General | 8:20 | 9:40 | 10:00 | 80 min |
+| 7 | Nala | General | 8:40 | 10:00 | 10:20 | 80 min |
+
+El promedio se calcula como suma de esperas dividida por cantidad de pacientes. En urgencias: `(10 + 15 + 0) / 3 = 8,33` minutos. En consultas generales: `(0 + 75 + 80 + 80) / 4 = 58,75` minutos. La prueba `node pruebas/simulacion.js` coincide con esta tabla; ninguna atención empieza antes de la llegada y una general no desplaza una urgencia que ya está esperando.
+
+Reto 7: pila y deshacer/rehacer
+
+La pila usa nodos y una referencia `tope`. `apilar` conecta el nuevo nodo encima del tope y `desapilar` mueve el tope a su siguiente nodo; por eso ambas operaciones son O(1). El editor guarda acciones con su tipo, mascota, atención y, al eliminar, la atención anterior para poder restaurarla en el mismo lugar. Una acción nueva vacía la pila de rehacer.
+
+En la tabla, las pilas se muestran de abajo hacia arriba; el elemento de la derecha es el tope.
+
+| Paso | Operación | Historial | Deshacer | Rehacer |
+|---:|---|---|---|---|
+| 1 | Agregar A | A | agregar A | vacío |
+| 2 | Agregar B | A, B | agregar A; agregar B | vacío |
+| 3 | Eliminar A | B | agregar A; agregar B; eliminar A | vacío |
+| 4 | Deshacer | A, B | agregar A; agregar B | eliminar A |
+| 5 | Deshacer | A | agregar A | eliminar A; agregar B |
+| 6 | Rehacer | A, B | agregar A; agregar B | eliminar A |
+| 7 | Agregar C | A, B, C | agregar A; agregar B; agregar C | vacío |
+| 8 | Rehacer | A, B, C | agregar A; agregar B; agregar C | vacío |
+
+En el paso 7 la acción nueva invalida rehacer; por eso el paso 8 devuelve `false` y no cambia el historial. Deshacer y rehacer con sus pilas vacías también devuelven `false` sin lanzar errores. La prueba verifica además que deshacer una eliminación intermedia restaura el orden original.
+
+Reto 8: recepción completa
+
+Al terminar cada consulta, el turno se registra en el historial correcto por medio de `Editor`. Para demostrar la corrección, la atención de Toby se agrega primero por error al historial de Max; `deshacer` elimina ese registro y luego se agrega la atención bajo Toby. Al finalizar quedan siete atenciones, una en el historial de cada mascota atendida, y no queda la entrada errónea de Max.
+
+Los datos del ejercicio no indican tutor, veterinario ni costo. Los guardo como no informados (`null`) y el reporte los muestra como “No informado”; no asigné valores ficticios. Después de vaciar la sala también llamé a `llamarSiguiente()`: devuelve `null` y el reporte indica que no quedan turnos.
+
+| Estructura | Principio | Uso en Patitas | Complejidad principal |
+|---|---|---|---|
+| Nodo | Enlace secuencial | Guarda un dato y referencia al siguiente | Leer o actualizar el enlace: O(1) |
+| Lista enlazada | Secuencial | Historial de atenciones por mascota | Agregar al final O(1); buscar o eliminar por condición O(n) |
+| Cola | FIFO | Espera de urgencias y consultas generales | Encolar y desencolar O(1) |
+| Pila | LIFO | Acciones de deshacer y rehacer | Apilar, desapilar y vaciar O(1) |
+| Map de RegistroClinico | Clave-valor | Encuentra el historial por nombre de mascota | Consulta promedio O(1) |
+| Recepcion | Prioridad entre colas FIFO | Elige urgencias antes que generales | Registrar llegada y llamar al siguiente O(1) |
+| Editor | Dos pilas de acciones | Revierte y reaplica cambios del historial | Agregar O(1); eliminar, deshacer o rehacer O(n) en el peor caso por la lista |
+| Simulación | Eventos en orden temporal | Recorre llegadas y fines de consulta | O(n) eventos para n turnos con las colas enlazadas |
