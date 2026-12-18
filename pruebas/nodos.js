@@ -3,7 +3,7 @@ const Nodo = require("../src/Nodo");
 const atencion1 = {
     fecha: "02/02",
     motivo: "vacunación",
-    veterinario: "Dra. Rios",
+    veterinario: "Dra. Ríos",
     costo: 85000
 };
     const nodo1= new Nodo(atencion1);
@@ -19,7 +19,7 @@ const atencion2 = {
 const atencion3 = {
     fecha: "20/05",
     motivo: "Limpieza dental",
-    veterinario: "Dra. Rios",
+    veterinario: "Dra. Ríos",
     costo: 150000
 };
     const nodo3= new Nodo(atencion3);

@@ -121,3 +121,27 @@ Complejidad:
 - `eliminar`: O(n) para localizar el dato; el cambio de enlaces es O(1). Eliminar la cola de una lista simplemente enlazada requiere recorrerla para encontrar el nodo anterior, porque cada nodo solo apunta hacia adelante.
 
 Las pruebas cubren lista vacía, único nodo, cabeza, nodo intermedio, cola, dato inexistente e inserción después de la cola. Después de cada operación verifico el orden, cabeza, cola, `cola.siguiente`, tamaño y estado vacío.
+
+Reto 4: registro clínico de varias mascotas
+
+`RegistroClinico` guarda un `Map` donde cada nombre de mascota apunta a su propia `ListaEnlazada`. `registrarAtencion` crea la lista cuando la mascota aparece por primera vez y agrega cada atención al final. El reporte recorre las mascotas y cada lista para mostrar atenciones, cantidad y costo total; busca la vacunación con `buscar`. Con los datos cargados, cada mascota tiene cero o una vacunación registrada, por lo que `buscar` obtiene la única coincidencia o devuelve `null`.
+
+Resultados comprobados:
+
+| Mascota | Atenciones | Costo total | Vacunación registrada |
+|---|---:|---:|---|
+| Lola (gata) | 3 | $275.000 | 02/02 |
+| Toby (perro) | 3 | $265.000 | 05/04 |
+| Mía (gata) | 2 | $280.000 | Sin registro |
+
+Comparación de complejidad entre lista enlazada y arreglo:
+
+| Operación | Lista enlazada | Arreglo | Motivo |
+|---|---|---|---|
+| Agregar al final | O(1) | O(1) amortizado | La lista usa su referencia a cola; el arreglo usa `push`. |
+| Agregar al inicio | O(1) | O(n) | La lista cambia cabeza; el arreglo desplaza los demás elementos. |
+| Acceder a la atención k | O(n) | O(1) | La lista recorre enlaces; el arreglo accede por índice. |
+| Buscar una atención | O(n) | O(n) | En ambas estructuras se puede revisar cada elemento. |
+| Eliminar la primera | O(1) | O(n) | La lista mueve cabeza; el arreglo desplaza los elementos restantes. |
+
+La tabla considera que la lista conserva cabeza y cola, y que “eliminar la primera” significa quitar la atención en la cabeza o posición cero. Si se elimina por una condición, primero hay que buscarla, por lo que esa operación completa es O(n) en ambas estructuras.
